@@ -1,0 +1,16 @@
+{
+  "name": "tigasco-fidelidad",
+  "version": "1.0.0",
+  "description": "Portal web de fidelidad para clientes de TIGASCO conectado a SQL Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "mssql": "^11.0.1",
+    "nodemailer": "^6.9.16",
+    "qrcode": "^1.5.4"
+  }
+}

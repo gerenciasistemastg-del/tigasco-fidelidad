@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIGASCO FIDELIDAD — Consulta tu Acumulado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark">T</div>
+        <div class="brand-text">
+          <strong>TIGASCO FIDELIDAD</strong>
+          <span>Energía que premia tu preferencia</span>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <a href="https://www.tigasco.com" target="_blank" rel="noopener" class="pill-link">www.tigasco.com</a>
+        <a href="/admin" class="pill-link">Administradores</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-narrow">
+    <section class="hero-promo">
+      <span class="hero-tag">Promoción Oficial TIGASCO</span>
+      <h1 id="promoTitulo">TIGASCO FIDELIDAD</h1>
+      <p id="promoDescripcion">Escanea tu código QR o ingresa tu código de cliente para ver cuánto llevas acumulado.</p>
+    </section>
+
+    <section class="card">
+      <form id="consultaForm" class="search-box">
+        <input
+          id="codigoInput"
+          class="input"
+          type="text"
+          placeholder="Ingresa tu código de cliente (ej. TIG-1001)"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary">Consultar</button>
+      </form>
+      <div id="consultaError" class="alert alert-error hidden"></div>
+    </section>
+
+    <section id="resultadoCard" class="card loyalty-card hidden">
+      <div class="loyalty-header">
+        <div>
+          <h2 id="clienteNombre" class="client-name">Cliente TIGASCO</h2>
+          <span id="clienteCodigo" class="client-code">Código: —</span>
+        </div>
+        <span id="estadoBadge" class="status-badge progress">En camino a tu premio</span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div id="valorAcumulado" class="metric-value accent">0</div>
+          <div id="labelAcumulado" class="metric-label">Acumulado</div>
+        </div>
+        <div class="metric-box">
+          <div id="valorMeta" class="metric-value">5</div>
+          <div class="metric-label">Meta requerida</div>
+        </div>
+        <div class="metric-box">
+          <div id="valorFaltante" class="metric-value">5</div>
+          <div class="metric-label">Te faltan</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>Progreso de tu promoción</span>
+          <span id="porcentajeTexto">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="barraProgreso" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="reward-banner">
+        <div class="reward-icon">★</div>
+        <div>
+          <strong style="display:block; font-size:0.95rem;">Beneficio al completar la meta:</strong>
+          <span id="premioTexto" style="font-size:0.9rem; color:var(--text-muted);">—</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      TIGASCO · Más de 70 años llevando energía confiable · <a href="https://www.tigasco.com" target="_blank" rel="noopener" style="color:var(--tigasco-blue); font-weight:700;">tigasco.com</a>
+    </p>
+  </main>
+
+  <script src="/js/cliente.js"></script>
+</body>
+</html>

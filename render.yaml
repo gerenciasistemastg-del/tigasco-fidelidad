@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: tigasco-fidelidad
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEMO_MODE
+        value: "false"
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DB_SERVER
+        sync: false
+      - key: DB_PORT
+        value: "1433"
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_ENCRYPT
+        value: "false"
+      - key: DB_TRUST_SERVER_CERTIFICATE
+        value: "true"
+      - key: SQL_TABLE
+        value: saCliente
+      - key: SQL_COL_CODIGO
+        value: campo4
+      - key: SQL_COL_CANTIDAD
+        value: campo5
+      - key: SQL_COL_NOMBRE
+        value: cli_des
+      - key: SQL_COL_CORREO
+        value: email
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false

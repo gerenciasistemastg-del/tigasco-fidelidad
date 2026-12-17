@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIGASCO FIDELIDAD — Panel de Administradores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <div class="brand-mark">T</div>
+        <div class="brand-text">
+          <strong>TIGASCO FIDELIDAD · ADMIN</strong>
+          <span>Verificación de metas, códigos QR y envíos</span>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <a href="/" class="pill-link">Vista Cliente</a>
+        <button id="logoutBtn" class="pill-link hidden" type="button" style="cursor:pointer;">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Pantalla de acceso -->
+    <section id="loginSection" class="container-narrow" style="padding-left:0; padding-right:0;">
+      <div class="card">
+        <h2 style="margin-top:0; color:var(--tigasco-navy);">Acceso de Administradores</h2>
+        <p style="color:var(--text-muted); margin-top:4px;">
+          Ingresa la contraseña de administrador configurada en el archivo <code>.env</code>.
+        </p>
+        <form id="loginForm" style="display:flex; flex-direction:column; gap:14px; margin-top:16px;">
+          <div class="input-group">
+            <label for="adminPasswordInput">Contraseña</label>
+            <input id="adminPasswordInput" class="input" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-blue">Entrar al panel</button>
+        </form>
+        <div id="loginError" class="alert alert-error hidden"></div>
+      </div>
+    </section>
+
+    <!-- Panel principal -->
+    <section id="adminPanel" class="hidden">
+      <div id="statusBanner" class="alert alert-info hidden" style="margin-top:0; margin-bottom:16px;"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="verificacion" type="button">
+          1. Verificar Cantidad Requerida
+        </button>
+        <button class="tab-btn" data-tab="qr" type="button">
+          2. Códigos, Generador QR y Envío por Correo
+        </button>
+      </div>
+
+      <!-- TAB 1: Verificar cantidad requerida -->
+      <div id="tab-verificacion">
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <small>Clientes consultados</small>
+            <strong id="kpiTotal">0</strong>
+          </div>
+          <div class="kpi-card">
+            <small>Cumplen la meta</small>
+            <strong id="kpiCumplen" style="color:var(--tigasco-success);">0</strong>
+          </div>
+          <div class="kpi-card">
+            <small>En progreso</small>
+            <strong id="kpiProgreso" style="color:var(--tigasco-flame);">0</strong>
+          </div>
+          <div class="kpi-card">
+            <small>Meta requerida actual</small>
+            <strong id="kpiMeta">5</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0; color:var(--tigasco-navy);">Configurar Cantidad Requerida y Premio</h3>
+          <form id="promoForm" class="grid-2" style="align-items:end;">
+            <div class="input-group">
+              <label for="metaInput">Cantidad requerida (meta)</label>
+              <input id="metaInput" class="input" type="number" min="1" step="1" required />
+            </div>
+            <div class="input-group">
+              <label for="unidadInput">Unidad (ej. recargas, puntos, kg)</label>
+              <input id="unidadInput" class="input" type="text" required />
+            </div>
+            <div class="input-group">
+              <label for="premioInput">Premio al completar</label>
+              <input id="premioInput" class="input" type="text" required />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Guardar meta</button>
+            </div>
+          </form>
+          <div id="promoMsg" class="alert alert-success hidden"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <h3 style="margin:0; color:var(--tigasco-navy);">Verificación de Clientes (SaClientes · campo5)</h3>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1; justify-content:flex-end;">
+              <input id="searchVerif" class="input" style="max-width:260px;" type="text" placeholder="Buscar por código o nombre..." />
+              <select id="filterEstado" style="max-width:190px;">
+                <option value="todos">Todos los clientes</option>
+                <option value="cumplen">Cumplen la meta</option>
+                <option value="progreso">En progreso</option>
+              </select>
+              <button id="refreshVerifBtn" class="btn btn-outline btn-sm" type="button">Actualizar</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código (campo4)</th>
+                  <th>Cliente</th>
+                  <th>Acumulado (campo5)</th>
+                  <th>Meta</th>
+                  <th>Progreso</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="verifTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Códigos asignados, generador QR y correo -->
+      <div id="tab-qr" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0; color:var(--tigasco-navy);">Códigos Asignados, Generador QR y Correo</h3>
+              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-muted);">
+                Verifica el código asignado (<code>campo4</code>) de cada cliente, genera su QR y envíalo a su correo.
+              </p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input id="searchQr" class="input" style="max-width:260px;" type="text" placeholder="Buscar cliente o código..." />
+              <button id="refreshQrBtn" class="btn btn-outline btn-sm" type="button">Actualizar</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código asignado</th>
+                  <th>Cliente</th>
+                  <th>Correo</th>
+                  <th>Cantidad</th>
+                  <th>Acciones QR</th>
+                </tr>
+              </thead>
+              <tbody id="qrTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Generador QR y Envío por Correo -->
+  <div id="qrModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h3 style="margin:0; color:var(--tigasco-navy);">Código QR del Cliente</h3>
+        <button id="closeModalBtn" class="btn btn-outline btn-sm" type="button">Cerrar</button>
+      </div>
+      <p id="modalClienteInfo" style="margin:8px 0 0; font-size:0.92rem; color:var(--text-muted);"></p>
+
+      <div class="qr-preview-box">
+        <img id="modalQrImg" src="" alt="Código QR TIGASCO" />
+        <div style="margin-top:8px; font-size:0.85rem; color:var(--text-muted);">
+          Código: <strong id="modalCodigoTexto" style="color:var(--tigasco-navy);"></strong>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        <a id="downloadQrBtn" class="btn btn-outline btn-sm" style="flex:1;" download>Descargar QR</a>
+        <button id="copyLinkBtn" class="btn btn-outline btn-sm" style="flex:1;" type="button">Copiar enlace</button>
+      </div>
+
+      <form id="sendEmailForm" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="input-group">
+          <label for="modalEmailInput">Correo del cliente</label>
+          <input id="modalEmailInput" class="input" type="email" placeholder="cliente@correo.com" required />
+        </div>
+        <button id="sendEmailBtn" type="submit" class="btn btn-primary">Enviar QR por correo</button>
+      </form>
+      <div id="modalAlert" class="alert hidden"></div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
