@@ -25,5 +25,7 @@ Portal web de fidelidad para clientes de **TIGASCO**, conectado en solo lectura 
    - `PUBLIC_BASE_URL`: la URL pública que te asigne Render (ej. `https://tigasco-fidelidad.onrender.com`).
    - `ADMIN_PASSWORD`: tu contraseña para entrar a `/admin`.
    - `DB_SERVER`, `DB_DATABASE`, `DB_USER`, `DB_PASSWORD`: datos de tu SQL Server (debe ser accesible desde internet en el puerto `1433` o el puerto configurado).
-   - `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`: tu cuenta de Gmail y su contraseña de aplicación de 16 letras.
+   - `SMTP_FROM`: tu correo remitente (ej. `"TIGASCO Fidelidad <tucorreo@gmail.com>"`).
+   - `GMAIL_WEBHOOK_URL` y `GMAIL_WEBHOOK_SECRET`: **recomendado para Render** (Render en plan gratuito bloquea puertos SMTP; sigue los pasos de `docs/google-apps-script.js` para enviar usando tu propio Gmail por HTTPS).
+   - *(Para ejecución local en tu PC también puedes usar `SMTP_USER` y `SMTP_PASS` de Gmail).*
 6. Haz clic en **Apply / Deploy** y espera unos minutos a que quede en línea.

@@ -231,7 +231,8 @@ document.getElementById('sendEmailForm').addEventListener('submit', async (e) =>
     const data = await res.json();
 
     if (!res.ok) {
-      modalAlert.textContent = data.error || 'No se pudo enviar el correo.';
+      const detail = data.detail ? ` (${data.detail})` : '';
+      modalAlert.textContent = `${data.error || 'No se pudo enviar el correo.'}${detail}`;
       modalAlert.className = 'alert alert-error';
       modalAlert.classList.remove('hidden');
     } else if (data.previewOnly) {

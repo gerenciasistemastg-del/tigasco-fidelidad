@@ -230,6 +230,51 @@ function isSmtpConfigured() {
   );
 }
 
+function isGmailWebhookConfigured() {
+  const url = (process.env.GMAIL_WEBHOOK_URL || '').trim();
+  return Boolean(url && url.startsWith('https://script.google.com/'));
+}
+
+function parseSenderInfo() {
+  const rawFrom = (process.env.SMTP_FROM || process.env.SMTP_USER || '').trim();
+  const match = rawFrom.match(/^"?([^"<]+)"?\s*<([^>]+)>$/);
+  if (match) {
+    return { name: match[1].trim(), email: match[2].trim() };
+  }
+  return { name: 'TIGASCO Fidelidad', email: rawFrom };
+}
+
+async function sendViaGmailWebhook({ toEmail, subject, htmlBody, qrFilename, qrBuffer }) {
+  const sender = parseSenderInfo();
+  const response = await fetch(process.env.GMAIL_WEBHOOK_URL.trim(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      secret: (process.env.GMAIL_WEBHOOK_SECRET || '').trim(),
+      to: toEmail,
+      subject,
+      htmlBody,
+      senderName: sender.name,
+      qrFilename,
+      qrBase64: qrBuffer.toString('base64'),
+    }),
+  });
+
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`Gmail Webhook (${response.status}): ${text}`);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Respuesta inesperada de Google Apps Script. Verifica que esté publicado como "Cualquier persona".');
+  }
+  if (!parsed.ok) {
+    throw new Error(parsed.error || 'Google Apps Script rechazó el envío.');
+  }
+}
+
 // --- Rutas API ---
 
 app.get('/api/health', async (req, res) => {
@@ -255,7 +300,8 @@ app.get('/api/health', async (req, res) => {
       table: SQL_CFG.table,
       error: dbError,
     },
-    smtpConfigured: isSmtpConfigured(),
+    smtpConfigured: isSmtpConfigured() || isGmailWebhookConfigured(),
+    emailProvider: isGmailWebhookConfigured() ? 'gmail-webhook' : isSmtpConfigured() ? 'smtp' : 'none',
   });
 });
 
@@ -408,6 +454,8 @@ app.post('/api/admin/enviar-qr', requireAdmin, async (req, res) => {
       color: { dark: '#003B7A', light: '#FFFFFF' },
     });
 
+    const qrFilename = `tigasco-qr-${cliente.codigo}.png`;
+
     const htmlBody = `
       <div style="font-family: Arial, sans-serif; background:#f4f7fb; padding:24px; color:#0f2744;">
         <div style="max-width:540px; margin:0 auto; background:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #dce6f4;">
@@ -441,11 +489,31 @@ app.post('/api/admin/enviar-qr', requireAdmin, async (req, res) => {
       </div>
     `;
 
+    const subject = `Tu código QR de ${promo.titulo} (${cliente.codigo})`;
+
+    if (isGmailWebhookConfigured()) {
+      await sendViaGmailWebhook({
+        toEmail: destinatario,
+        subject,
+        htmlBody,
+        qrFilename,
+        qrBuffer,
+      });
+
+      return res.json({
+        sent: true,
+        previewOnly: false,
+        message: `Código QR enviado correctamente a ${destinatario}.`,
+        destinatario,
+        qrUrl,
+      });
+    }
+
     if (!isSmtpConfigured()) {
       return res.json({
         sent: false,
         previewOnly: true,
-        message: 'SMTP aún no está configurado en .env. Se generó la vista previa del correo y el QR listo para enviar.',
+        message: 'Correo aún no configurado (SMTP o GMAIL_WEBHOOK_URL). Se generó la vista previa del QR listo para enviar.',
         destinatario,
         qrUrl,
       });
@@ -464,11 +532,11 @@ app.post('/api/admin/enviar-qr', requireAdmin, async (req, res) => {
     await transporter.sendMail({
       from: process.env.SMTP_FROM || process.env.SMTP_USER,
       to: destinatario,
-      subject: `Tu código QR de ${promo.titulo} (${cliente.codigo})`,
+      subject,
       html: htmlBody,
       attachments: [
         {
-          filename: `tigasco-qr-${cliente.codigo}.png`,
+          filename: qrFilename,
           content: qrBuffer,
           cid: 'tigasco-qr',
         },
